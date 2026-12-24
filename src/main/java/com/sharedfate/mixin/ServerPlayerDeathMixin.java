@@ -1,10 +1,13 @@
 package com.sharedfate.mixin;
 
 import com.sharedfate.DeathReset;
+import com.sharedfate.DownedPlayers;
+import net.minecraft.server.level.ServerLevel;
 import com.sharedfate.SharedFate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,8 +30,17 @@ public abstract class ServerPlayerDeathMixin {
             return;
         }
         if (!SharedFate.isActive(self)) return;
+        if (DownedPlayers.intercept(self, source)) {
+            ci.cancel();
+            return;
+        }
         sharedfate$deathHandled = true;
         DeathReset.onDeath(self);
+    }
+
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void sharedfate$protectDowned(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
+        if (DownedPlayers.isDowned((ServerPlayer)(Object)this) && !source.is(DamageTypes.GENERIC_KILL) && !source.is(DamageTypes.FELL_OUT_OF_WORLD)) cir.setReturnValue(false);
     }
 
     // Beacon and dead-player merchant closures can call drop directly, instead

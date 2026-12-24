@@ -20,6 +20,14 @@ public final class SharedFate implements ModInitializer {
     @Override public void onInitialize() {
         CommandRegistrationCallback.EVENT.register((dispatcher, context, env) -> dispatcher.register(
             Commands.literal("sharedfate")
+                .then(Commands.literal("giveup").executes(c -> {
+                    ServerPlayer player = c.getSource().getPlayerOrException();
+                    if (!DownedPlayers.finish(player)) {
+                        c.getSource().sendFailure(DownedPlayers.localized(player, "shared_fate.not_downed", "You are not downed."));
+                        return 0;
+                    }
+                    return 1;
+                }))
                 .then(Commands.literal("status").executes(c -> {
                     var s = c.getSource().getServer();
                     c.getSource().sendSuccess(() -> Component.literal(enabled(s) ? "命运共同体：已开启，当前共享成员 "+members(s).size()+" 人。" : "命运共同体：未开启。"), false);
@@ -35,15 +43,15 @@ public final class SharedFate implements ModInitializer {
                 }))
                 .then(Commands.literal("disable").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> {
                     if (!disable(c.getSource().getServer())) {
-                        c.getSource().sendFailure(Component.literal("请先将共享背包中的物品放入箱子，并结束合成、关闭容器，才能关闭共享。"));
+                        c.getSource().sendFailure(Component.literal("请先处理所有倒地队友、清空共享背包并结束合成、关闭容器，才能关闭共享。"));
                         return 0;
                     }
                     c.getSource().sendSuccess(() -> Component.literal("命运共同体已关闭。"), true);
                     return 1;
                 }))
         ));
-        ServerTickEvents.END_SERVER_TICK.register(SharedFate::refresh);
-        ServerPlayerEvents.JOIN.register(SharedFate::attach);
+        ServerTickEvents.END_SERVER_TICK.register(s -> { refresh(s); DownedPlayers.tick(s); });
+        ServerPlayerEvents.JOIN.register(p -> { attach(p); DownedPlayers.recoverPending(p); });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (isActive(oldPlayer)) {
                 // The respawn constructor may copy old slots; do not import those references twice.
@@ -54,15 +62,17 @@ public final class SharedFate implements ModInitializer {
         });
         ServerPlayerEvents.LEAVE.register(p -> {
             // Leave does not clear the shared list. Inventory.save suppresses individual snapshots.
+            DownedPlayers.onLeave(p);
             WAITING.remove(p);
             if (isActive(p)) data(p.level().getServer()).observe();
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+            DownedPlayers.stopping(s);
             var d = data(s);
             if (d.enabled) d.observe();
         });
     }
-    private static SharedFateData data(MinecraftServer s) { return s.getDataStorage().computeIfAbsent(SharedFateData.TYPE); }
+    static SharedFateData data(MinecraftServer s) { return s.getDataStorage().computeIfAbsent(SharedFateData.TYPE); }
     private static SharedInventoryAccess access(ServerPlayer p) { return (SharedInventoryAccess)(Object)p.getInventory(); }
     private static boolean eligible(ServerPlayer p) { return p.gameMode() == GameType.SURVIVAL || p.gameMode() == GameType.ADVENTURE; }
     public static boolean isActive(ServerPlayer p) { return access(p).sharedfate$isAttached(); }
@@ -89,9 +99,10 @@ public final class SharedFate implements ModInitializer {
     public static boolean disable(MinecraftServer s) {
         SharedFateData d = data(s);
         if (!d.enabled) return true;
-        if (!d.emptyBackpack() || members(s).stream().anyMatch(p -> !safeMenu(p))) return false;
+        if (DownedPlayers.hasDowned(s) || !d.emptyBackpack() || members(s).stream().anyMatch(p -> !safeMenu(p))) return false;
         for (ServerPlayer p : members(s)) detach(p, true);
         d.enabled = false;
+        d.clearAllDowned();
         d.setDirty();
         WAITING.clear();
         return true;
@@ -118,6 +129,7 @@ public final class SharedFate implements ModInitializer {
     }
     public static void modeChanged(ServerPlayer p) {
         if (isActive(p) && !eligible(p)) {
+            if (DownedPlayers.isDowned(p)) DownedPlayers.finish(p);
             // Never expose the common backpack to creative-mode item generation.
             boolean defaultMenu = p.containerMenu == p.inventoryMenu;
             if (p.connection != null) p.closeContainer(); else p.doCloseContainer();
@@ -130,7 +142,7 @@ public final class SharedFate implements ModInitializer {
         SharedFateData d = data(s);
         if (!d.enabled) return;
         for (ServerPlayer p : s.getPlayerList().getPlayers()) {
-            if (eligible(p)) attach(p);
+            if (eligible(p)) { attach(p); DownedPlayers.recoverPending(p); }
             else if (isActive(p)) modeChanged(p);
         }
         d.observe();

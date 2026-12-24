@@ -1,7 +1,17 @@
 {
-  "required":true,
-  "package":"com.sharedfate.mixin",
-  "compatibilityLevel":"JAVA_25",
-  "mixins":["InventoryMixin","ServerPlayerModeMixin","ServerPlayerDeathMixin","InventoryReturnMixin"],
-  "injectors":{"defaultRequire":1}
+  "required": true,
+  "package": "com.sharedfate.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "InventoryMixin",
+    "ServerPlayerModeMixin",
+    "ServerPlayerDeathMixin",
+    "InventoryReturnMixin",
+    "DownedPoseMixin",
+    "DownedPickupMixin",
+    "DownedInputMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

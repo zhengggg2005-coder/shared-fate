@@ -1,0 +1,9 @@
+{
+  "shared_fate.downed": "%s is down! Sneak nearby for 5 seconds to revive within 60 seconds.",
+  "shared_fate.revive.interrupted": "Rescue interrupted.",
+  "shared_fate.revive.progress": "Reviving %s %s %ss",
+  "shared_fate.revive.patient": "%s is reviving you %s %ss",
+  "shared_fate.downed.timer": "Downed: %ss remaining. /sharedfate giveup to give up.",
+  "shared_fate.revive.success": "%s revived %s. Shared inventory preserved.",
+  "shared_fate.not_downed": "You are not downed."
+}

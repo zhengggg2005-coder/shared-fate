@@ -1,11 +1,17 @@
 # Changelog
 
-## 1.0.0 – initial release candidate
+## 1.1.0 – Downed teammate rescue / 倒地救援
 
-- Host-side shared inventory for survival and adventure participants.
-- Shared 36 inventory and hotbar slots; personal health, hunger, armor, offhand, ender chests.
-- A participant's death clears the shared inventory, not teammates' lives or persistent containers.
-- Shared world data persistence, late joiner safety, creative-mode separation.
-- Admin-controlled opt-in with empty-inventory safeguards.
+- Added a 60-second (1,200 server tick) incapacitation window for ordinary lethal hits.
+- Vanilla crawling pose and glowing outline mark downed players; movement and inventory interactions are restricted.
+- Living teammates can revive by continuously sneaking in line of sight within 2.5 blocks for 5 seconds. Action bar progress, reset on interruption.
+- Revive preserves shared items and restores two hearts. True death on timer expiry or `/sharedfate giveup` invokes the existing shared inventory reset.
+- Handles duplicate death, disconnect/unfinished server restart recovery, and prevents disabling during a rescue.
+- Added Chinese/English rescue messages and separate Fabric GameTest source.
 
-Initial local implementation and isolated server QA completed on 2026-12-22. Public release date is not assigned until publication. No claimed public downloads or community usage yet.
+## 1.0.0 – initial release
+
+- Host-side shared 36 inventory/hotbar slots for survival and adventure.
+- Independent health, hunger, armor, offhand and ender chests.
+- True death resets shared inventory, not teammates' lives or persistent containers.
+- Persistent world inventory data, late joiner protection, and opt-in administrative controls.

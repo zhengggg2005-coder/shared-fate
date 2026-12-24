@@ -1,0 +1,9 @@
+{
+  "shared_fate.downed": "%s 倒地了！60秒内靠近并持续潜行5秒可救援。",
+  "shared_fate.revive.interrupted": "救援中断，读条重置。",
+  "shared_fate.revive.progress": "正在救援 %s %s 剩余%s秒",
+  "shared_fate.revive.patient": "%s 正在救援你 %s 剩余%s秒",
+  "shared_fate.downed.timer": "倒地：剩余%s秒。输入 /sharedfate giveup 放弃救援。",
+  "shared_fate.revive.success": "%s 救起了 %s，共享背包完整保留。",
+  "shared_fate.not_downed": "你当前没有倒地。"
+}
