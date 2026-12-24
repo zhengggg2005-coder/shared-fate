@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "shared_fate",
+  "version": "1.0.0",
+  "name": "命运共同体",
+  "description": "一个团队，共用36格背包；一人死亡，共同背包清空。",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.sharedfate.SharedFate"
+    ]
+  },
+  "mixins": [
+    "shared_fate.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.161.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,22 @@
+# Gradle and local build outputs
+.gradle/
+build/
+run/
+logs/
+*.log
+local.properties
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+crash-reports/
+saves/
+world/
+server.properties
+eula.txt
