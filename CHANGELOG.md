@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 – Team elimination / 团灭机制
+
+- Ordinary lethal damage to the final standing member now immediately kills every downed teammate, with just one shared-inventory reset. A solo participant has no possible rescuer and dies immediately.
+- Nonparticipants remain unaffected. Ordinary individual revival, timeout, and give-up rules remain unchanged.
+- Isolated GameTest now exercises a three-player wipe and checks its single shared reset.
+
 ## 1.1.0 – Downed teammate rescue / 倒地救援
 
 - Added a 60-second (1,200 server tick) incapacitation window for ordinary lethal hits.

@@ -11,7 +11,20 @@ import net.minecraft.server.level.ServerPlayer;
 public final class DeathReset {
     private static final ThreadLocal<ServerPlayer> DISCARDING_MENU = new ThreadLocal<>();
 
+    private static final ThreadLocal<ServerPlayer> RESET_COMPLETED = new ThreadLocal<>();
     private DeathReset() {}
+
+    /** The team elimination path resets once before any individual vanilla death. */
+    static void afterTeamReset(ServerPlayer player, Runnable death) {
+        ServerPlayer previous = RESET_COMPLETED.get();
+        RESET_COMPLETED.set(player);
+        try {
+            death.run();
+        } finally {
+            if (previous == null) RESET_COMPLETED.remove();
+            else RESET_COMPLETED.set(previous);
+        }
+    }
 
     public static boolean discardingFor(ServerPlayer player) {
         return DISCARDING_MENU.get() == player;
@@ -19,7 +32,7 @@ public final class DeathReset {
 
     /** Called before vanilla death drops, even when keepInventory is enabled. */
     public static void onDeath(ServerPlayer dead) {
-        if (!SharedFate.isActive(dead)) return;
+        if (!SharedFate.isActive(dead) || RESET_COMPLETED.get() == dead) return;
         List<ServerPlayer> players = new ArrayList<>(SharedFate.members(dead.level().getServer()));
         if (!players.contains(dead)) players.add(dead);
 

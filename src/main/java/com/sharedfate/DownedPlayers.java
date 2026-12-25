@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
 
 /** Server-authoritative incapacitation. A downed player is still alive; only
- * a forfeiture or expiry enters the original death/reset path. */
+ * a forfeiture, expiry, or team elimination enters the original death/reset path. */
 public final class DownedPlayers {
     public static final int WINDOW_TICKS = 60 * 20;
     public static final int REVIVE_TICKS = 5 * 20;
@@ -74,8 +74,26 @@ public final class DownedPlayers {
         // Normal menu closure returns items; do not discard their contents until true death.
         p.inventoryMenu.removed(p);
         freeze(p, st);
+        // If no eligible living teammate remains, the rescue window cannot be used.
+        // Finalize the downed group synchronously, not after one minute.
+        if (SharedFate.members(p.level().getServer()).stream()
+                .noneMatch(x -> x.isAlive() && !isDowned(x))) {
+            eliminateTeam(p);
+            return true;
+        }
         tellTeam(p, "shared_fate.downed", "%s is down! Sneak nearby for 5 seconds to revive within 60 seconds.", p.getDisplayName());
         return true;
+    }
+
+    private static void eliminateTeam(ServerPlayer last) {
+        MinecraftServer server = last.level().getServer();
+        List<ServerPlayer> victims = new ArrayList<>(SharedFate.members(server).stream()
+            .filter(DownedPlayers::isDowned).toList());
+        if (!victims.contains(last)) victims.add(last);
+        tellTeam(last, "shared_fate.team_wipe", "Team eliminated! All downed players are dead.");
+        // Clear shared inventory and temporary menus once, before any vanilla death drops.
+        DeathReset.onDeath(last);
+        for (ServerPlayer p : victims) DeathReset.afterTeamReset(p, () -> finish(p));
     }
 
     private static void freeze(ServerPlayer p, State s) {
@@ -264,6 +282,7 @@ public final class DownedPlayers {
             case "shared_fate.revive.patient" -> "%s 正在救援你 %s 剩余%s秒";
             case "shared_fate.downed.timer" -> "倒地：剩余%s秒。输入 /sharedfate giveup 放弃救援。";
             case "shared_fate.revive.success" -> "%s 救起了 %s，共享背包完整保留。";
+            case "shared_fate.team_wipe" -> "队伍团灭！所有倒地成员立即死亡。";
             case "shared_fate.not_downed" -> "你当前没有倒地。";
                 default -> english;
             };

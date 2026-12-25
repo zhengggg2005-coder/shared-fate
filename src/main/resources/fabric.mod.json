@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "shared_fate",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "命运共同体",
   "description": "共享背包、倒地救援，真正死亡才清空背包。",
   "environment": "*",

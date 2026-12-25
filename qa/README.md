@@ -22,4 +22,4 @@ loom {
 
 5. Run `gradlew.bat runServer` or `./gradlew runServer` using JDK 25. Use a dedicated scratch run folder per test. The first run may download official Fabric dev-launch dependencies.
 
-Look for `REVIVE_QA_PASS`, the test report in the run folder, and a successful process exit. Do not publish logs containing machine or account details.
+Look for `REVIVE_QA_PASS` and `WIPE_QA_PASS`, the test report in the run folder, and a successful process exit. Do not publish logs containing machine or account details.
